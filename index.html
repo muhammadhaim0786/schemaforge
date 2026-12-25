@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SchemaForge: JSON Schema, TypeScript and Zod from real samples</title>
+<meta name="description" content="Paste one or many JSON samples. SchemaForge merges them into a JSON Schema, TypeScript interfaces and a Zod schema, flags what the samples cannot prove, and validates new payloads. Browser-only, nothing is uploaded.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>SchemaForge</h1>
+    <p class="tagline">One sample lies. Paste many: get a JSON Schema, TypeScript types and a Zod schema that survive real data.</p>
+  </div>
+  <span class="badge">Browser-only, nothing uploaded</span>
+</header>
+
+<main>
+  <section class="card">
+    <div class="card-head">
+      <h2>1. Samples</h2>
+      <div class="actions">
+        <button id="demoBtn" type="button">Load demo orders</button>
+        <button id="formatBtn" type="button">Format JSON</button>
+        <label class="file-btn">Open file<input id="fileInput" type="file" accept=".json,.jsonl,.ndjson,.txt" hidden></label>
+        <button id="clearBtn" type="button" class="ghost">Clear</button>
+      </div>
+    </div>
+    <p class="hint">Paste a single JSON document, JSON Lines (one record per line), or drop a .json / .jsonl file here. More samples means optional fields, nulls and enums are learned from evidence, not guessed from one response.</p>
+    <textarea id="sampleInput" rows="14" spellcheck="false" placeholder='{"id": 1, "status": "paid", "coupon": null}
+{"id": 2, "status": "pending"}'></textarea>
+    <div class="options">
+      <label>Root name <input id="rootName" type="text" value="Root" size="12"></label>
+      <label>Schema draft
+        <select id="draftSelect">
+          <option value="2020-12">2020-12</option>
+          <option value="draft-07">draft-07</option>
+        </select>
+      </label>
+      <label>Required fields
+        <select id="requiredSelect">
+          <option value="observed">Present in every sample</option>
+          <option value="none">None required</option>
+          <option value="all">All required</option>
+        </select>
+      </label>
+      <label>Extra properties
+        <select id="additionalSelect">
+          <option value="allow">Allow</option>
+          <option value="forbid">Forbid (strict contract)</option>
+        </select>
+      </label>
+      <label>Enum max values <input id="enumMax" type="number" value="8" min="2" max="32"></label>
+      <label class="check"><input id="enumsChk" type="checkbox" checked> Detect enums</label>
+      <label class="check"><input id="formatsChk" type="checkbox" checked> Detect formats</label>
+      <label class="check"><input id="constraintsChk" type="checkbox"> Observed min/max constraints</label>
+      <label class="check"><input id="arraySamplesChk" type="checkbox"> Top-level array = many samples</label>
+    </div>
+    <p id="statusLine" class="status" role="status"></p>
+    <p id="statsLine" class="stats"></p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>2. Generated contract</h2>
+      <div class="actions">
+        <button id="copyBtn" type="button">Copy</button>
+        <button id="downloadBtn" type="button">Download</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tabSchema" type="button" class="tab active">JSON Schema</button>
+      <button id="tabTs" type="button" class="tab">TypeScript</button>
+      <button id="tabZod" type="button" class="tab">Zod</button>
+    </div>
+    <pre id="outputPre" class="output">Paste samples above, or load the demo.</pre>
+    <h3>What the samples cannot prove</h3>
+    <ul id="warningsList" class="warnings"><li class="muted">Warnings appear here after generation.</li></ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>3. Validate a new payload</h2>
+      <div class="actions">
+        <button id="validatorDemoBtn" type="button">Load a broken payload</button>
+        <button id="validateBtn" type="button" class="primary">Validate against schema</button>
+      </div>
+    </div>
+    <p class="hint">Round-trip check: paste a fresh response (or JSON Lines) and see exactly which paths break the generated contract before your code does.</p>
+    <textarea id="validatorInput" rows="8" spellcheck="false" placeholder="Paste a payload to test"></textarea>
+    <div id="validatorResults" class="results muted">No validation run yet.</div>
+  </section>
+</main>
+
+<footer>
+  <p>SchemaForge by Muhammad Haim. MIT licensed. Inference is a first draft: read the warnings, then ship the contract.</p>
+</footer>
+
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
